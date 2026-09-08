@@ -10,3 +10,5 @@ console.log(tiny);
 
 import warning from "tiny-warning";
 console.log(warning);
+
+export const test = demo;

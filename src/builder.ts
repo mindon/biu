@@ -300,6 +300,36 @@ async function updateCssUrls(
           cssChanged = true;
         }
       }
+
+      // CSS source files are emitted with content-hash filenames too. Keep
+      // native @import statements (they are intentionally not bundled), but
+      // rewrite imports that point at a processed source stylesheet so the
+      // browser never requests the original unhashed path.
+      for (const [importSrcFile, importOutFile] of sourceToOutputCss) {
+        if (importSrcFile === cssSrcFile) continue;
+        const relFromCss = relative(cssSrcDir, importSrcFile);
+        if (!relFromCss || relFromCss.startsWith("..")) continue;
+        const escapedRelPath = relFromCss.replace(
+          /[.*+?^${}()|[\]\\]/g,
+          "\\$&",
+        );
+        let relOutput = relative(cssOutDir, importOutFile);
+        if (!relOutput.startsWith(".") && !relOutput.startsWith("/")) {
+          relOutput = `./${relOutput}`;
+        }
+        const newCss = css.replace(
+          new RegExp(
+            `(@import\\s+(?:url\\(\\s*)?["'])(?:\\.\\/)?${escapedRelPath}((?:[?#][^"')\\s]*)?)(["']\\s*\\)?)`,
+            "gi",
+          ),
+          (_match, prefix, suffix, closing) =>
+            `${prefix}${relOutput}${suffix}${closing}`,
+        );
+        if (newCss !== css) {
+          css = newCss;
+          cssChanged = true;
+        }
+      }
       if (cssChanged) {
         await Bun.write(cssOutFile, css);
       }
@@ -982,6 +1012,8 @@ export async function buildProject(
         ? seedParts.join("|")
         : undefined;
 
+      const moduleOutDir = join(outDir, dirname(file.replace(srcDir, "")));
+
       const plugin = otherModules.size > 0
         ? createMainPlugin(
           otherModules,
@@ -989,16 +1021,19 @@ export async function buildProject(
           file,
           entryHashSeed,
           importMapSpecifiers,
+          moduleOutDir,
         )
         : createBasePlugin(importMapSpecifiers);
 
-      const moduleOutDir = join(outDir, dirname(file.replace(srcDir, "")));
-
       if (forceWrite) {
-        // --force: let bun.build write directly to disk
+        // --force: let bun.build write directly to disk. moduleOutDir already
+        // mirrors the source directory, so its root must be that directory;
+        // otherwise Bun preserves srcDir again and emits paths such as
+        // dist/hey/src/hey/main.js. Those escaped paths then leak into imports.
         const res = await build({
           entrypoints: [file],
           outdir: moduleOutDir,
+          root: dirname(file),
           minify: true,
           target: "browser",
           naming: "[name].[hash].js",

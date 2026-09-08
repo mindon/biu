@@ -127,6 +127,25 @@ describe("buildProject — integration", () => {
     }
   });
 
+  test("CSS @import references are updated to hashed stylesheet paths", async () => {
+    try {
+      await buildProject(demoSrc, tmpOut);
+
+      const stylesFile = (await Array.fromAsync(
+        new Bun.Glob("styles[-.]*.css").scan(tmpOut),
+      )).at(0)!;
+      const styles = await Bun.file(join(tmpOut, stylesFile)).text();
+      const cCssFile = (await Array.fromAsync(
+        new Bun.Glob("c[-.]*.css").scan(tmpOut),
+      )).at(0)!;
+
+      expect(styles).toContain(`@import "./${cCssFile}"`);
+      expect(styles).not.toContain(`@import "./c.css"`);
+    } finally {
+      await rm(tmpOut, { recursive: true, force: true });
+    }
+  });
+
   test("subdirectory HTML output references correct relative paths", async () => {
     try {
       await buildProject(demoSrc, tmpOut);
@@ -138,6 +157,35 @@ describe("buildProject — integration", () => {
       expect(worldHtml).toMatch(/styles[.\-][0-9a-f]+\.css/);
       expect(worldHtml).toMatch(/hello[.\-][0-9a-z]+\.js/);
       expect(worldHtml).toMatch(/demo[.\-][0-9a-z]+\.js/);
+    } finally {
+      await rm(tmpOut, { recursive: true, force: true });
+    }
+  });
+
+  test("keeps source paths out of the output with Bun builds", async () => {
+    try {
+      await buildProject(demoSrc, tmpOut, undefined, true);
+
+      expect(existsSync(join(tmpOut, "src"))).toBe(false);
+      expect(existsSync(join(tmpOut, "static"))).toBe(false);
+      const helloOutputs = await Array.fromAsync(
+        new Bun.Glob("hey/hello.*.js").scan(tmpOut),
+      );
+      expect(helloOutputs).toHaveLength(1);
+      const world2Output = (await Array.fromAsync(
+        new Bun.Glob("cool/world2.*.js").scan(tmpOut),
+      )).at(0)!;
+      const hello = await Bun.file(join(tmpOut, helloOutputs[0])).text();
+      // `cool/a.ts` is auto-inlined into `hey/hello.ts`, but its external
+      // world2 import must still be relative to hello's emitted location.
+      expect(hello).toContain(`from"../${world2Output}"`);
+      const generatedFiles = await Array.fromAsync(
+        new Bun.Glob("**/*.js").scan(tmpOut),
+      );
+      for (const file of generatedFiles) {
+        const content = await Bun.file(join(tmpOut, file)).text();
+        expect(content).not.toContain("/__test_builder_out__/");
+      }
     } finally {
       await rm(tmpOut, { recursive: true, force: true });
     }

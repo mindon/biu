@@ -2,7 +2,7 @@
 
 import type { Plugin } from "bun";
 import { realpathSync } from "node:fs";
-import { dirname, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { minifyHTMLLiterals } from "../plugins/minify-html-literals/minify-html-literals.ts";
 import { type ImportMapSpecifiers, isImportMapMapped } from "./importmaps.ts";
 
@@ -161,6 +161,11 @@ export const basePlugin: Plugin = createBasePlugin();
  *                       被 bundle 的文件）。用于将上游产物 hash 作为内容指纹
  *                       种子注入，使 bun 给 entry 计算出的产物文件名能反映
  *                       上游变化（external 默认不计入 hash）。
+ * @param entryOutDir    Directory where the current entry bundle is emitted.
+ *                       Imports inside auto-inlined source files still end up
+ *                       in this bundle, so every external module specifier
+ *                       must be relative to this directory—not to the
+ *                       inlined source file's mirrored output directory.
  */
 export function createMainPlugin(
   moduleAbsPaths: Set<string>,
@@ -168,6 +173,7 @@ export function createMainPlugin(
   entry?: string,
   entryHashSeed?: string,
   importMapSpecifiers?: ImportMapSpecifiers,
+  entryOutDir?: string,
 ): Plugin {
   return {
     name: "main-plugin",
@@ -201,7 +207,13 @@ export function createMainPlugin(
           const outputAbs = moduleOutputs?.get(absPath);
           let rel: string;
           if (outputAbs) {
-            rel = relative(dirname(args.importer), outputAbs);
+            // `args.importer` can be an auto-inlined source file. Its code is
+            // emitted in the current entry bundle, not in a file mirroring
+            // args.importer's source directory. Calculate from the bundle's
+            // actual output directory so, for example:
+            //   hey/hello.ts -> ../cool/a.ts -> ./world2.ts
+            // becomes `../cool/world2.<hash>.js`, not `./world2...`.
+            rel = relative(entryOutDir ?? dirname(args.importer), outputAbs);
             if (extra) rel += extra;
           } else {
             rel = relative(dirname(args.importer), absPath).replace(
