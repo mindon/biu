@@ -67,6 +67,24 @@ describe("parseArgs", () => {
     });
   });
 
+  test("a creates an explicit project command", () => {
+    withArgs(["a", "hello"], () => {
+      const result = parseArgs();
+      expect(result.createProject).toBe("hello");
+      expect(result.srcDir).toBeUndefined();
+      expect(result.outDir).toBeUndefined();
+    });
+  });
+
+  test("a requires exactly one project name", () => {
+    withArgs(["a"], () => {
+      expect(() => parseArgs()).toThrow("Usage: biu a <project-name>");
+    });
+    withArgs(["a", "hello", "extra"], () => {
+      expect(() => parseArgs()).toThrow("Usage: biu a <project-name>");
+    });
+  });
+
   test("--watch enables watch mode", () => {
     withArgs(["--watch"], () => {
       const result = parseArgs();

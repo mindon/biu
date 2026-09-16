@@ -13,6 +13,7 @@ import { buildProject } from "./src/builder.ts";
 import { copyStaticDir } from "./src/assets.ts";
 import { postBuild } from "./src/post-build.ts";
 import { startDevServer, startWatcher } from "./src/server.ts";
+import { createLitProject } from "./src/scaffold.ts";
 
 const cwd = process.cwd();
 
@@ -35,7 +36,14 @@ async function run() {
     offline,
     rebiuing,
     sourceMap,
+    createProject,
   } = parseArgs();
+
+  if (createProject) {
+    const projectDir = await createLitProject(createProject, cwd);
+    console.log(`\n✅ Created ${projectDir}\n\nNext steps:\n  cd ${createProject}\n  biu --serve\n`);
+    return;
+  }
 
   if (version) {
     console.log(version);

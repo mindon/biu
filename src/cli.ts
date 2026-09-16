@@ -36,6 +36,8 @@ export interface CliArgs {
   /** When true, never hit network — only serve from cache. */
   offline?: boolean;
   rebiuing?: boolean;
+  /** Project directory requested by `biu a <name>`. */
+  createProject?: string;
 }
 
 /** 解析命令行参数 */
@@ -49,6 +51,14 @@ export function parseArgs(): CliArgs {
       return { version: VERSION, usage: USAGE } as CliArgs;
     }
   }
+
+  if (args[0] === "a") {
+    if (args.length !== 2 || !args[1] || args[1].startsWith("-")) {
+      throw new Error("Usage: biu a <project-name>");
+    }
+    return { createProject: args[1] } as CliArgs;
+  }
+
   let srcDir = "./src";
   let outDir = "./dist";
   let backendDir = "";

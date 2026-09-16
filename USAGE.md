@@ -6,7 +6,12 @@ powered by [Bun](https://bun.sh/).
 ## Quick Start
 
 ```bash
-# Place `biu` in your PATH, then from any project directory:
+# Create a TypeScript + Lit starter:
+biu a hello
+cd hello
+biu --serve
+
+# Or, from an existing project directory:
 biu                        # Build ./src → ./dist
 biu ./src ./dist           # Explicit source & output dirs
 biu --serve 3000           # Dev server with live reload
@@ -18,8 +23,13 @@ _Note: if there's a **./backend** directory, it will be used as
 ## Command Syntax
 
 ```
+biu a <project-name>
 biu [options] [srcDir] [outDir]
 ```
+
+### Create a Lit starter
+
+`biu a <project-name>` creates a new project with `src/index.html`, `src/main.ts`, and an interactive Lit component in `src/app.ts`. The project name must be one directory name under the current directory; absolute paths, path traversal, and existing directories are rejected. No dependencies are installed during initialization.
 
 | Argument | Default  | Description      |
 | -------- | -------- | ---------------- |

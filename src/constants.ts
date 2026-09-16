@@ -6,7 +6,13 @@ import pkg from "../package.json";
 export const VERSION = `🪴 biu v${pkg.version} — https://github.com/mindon/biu`;
 
 export const USAGE = `
-Usage: biu [options] [srcDir] [outDir]
+Usage:
+  biu a <project-name>
+  biu [options] [srcDir] [outDir]
+
+Commands:
+  a <project-name>      Create a TypeScript + Lit starter in a new directory
+                        (refuses existing directories and unsafe paths)
 
 Options:
   --watch              Watch mode

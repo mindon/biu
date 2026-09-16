@@ -1,5 +1,27 @@
 # biu
 
+### Build Web pages, not frameworks.
+
+```bash
+curl -fsSL https://mindon.dev/biu/install | bash
+
+biu a hello
+cd hello
+biu --serve
+```
+
+No React.
+
+No Vite config.
+
+No framework.
+
+Just the Web.
+
+
+design of **biu**
+---------
+
 `biu` is a zero-config, high-performance bundler for HTML files with
 TypeScript/JavaScript, powered by [Bun](https://bun.sh/). It handles module
 splitting with custom import suffixes and provides built-in minification for
@@ -168,9 +190,22 @@ Run the `biu` binary or use `bun run` directly.
 > If a `./backend` directory exists, biu treats it as a Next.js-style
 > file-system router (see [Backend (API Routes)](#backend-api-routes)).
 
+### Create a Lit starter
+
+Create a new project with an interactive TypeScript + Lit example:
+
+```bash
+biu a hello
+cd hello
+biu --serve
+```
+
+The generated project contains `src/index.html`, `src/main.ts`, and `src/app.ts`. Initialization does not install dependencies; the demo imports a fixed Lit ESM version from a CDN. `project-name` must be a new, single directory name under the current directory. Existing directories, absolute paths, and path traversal are rejected.
+
 ### Command Syntax
 
 ```bash
+biu a <project-name>
 biu [src-dir] [out-dir] [--watch] [--static dir] [--serve port] \
     [--depends mode] [--post-build file] [--build outfile] [--force] \
     [--backend-dir dir] [--backend-style nextjs] \

@@ -1,6 +1,6 @@
 {
   "name": "biu",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "Zero-config bun build tool with minify and module splitting",
   "main": "index.ts",
   "dependencies": {
@@ -8,7 +8,10 @@
     "html-minifier-next": "^6.2.11",
     "html-minifier-terser": "^7.2.0",
     "magic-string": "^0.30.21",
-    "sass": "^1.103.1",
+    "sass": "^1.104.1",
     "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.3"
   }
 }
