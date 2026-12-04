@@ -8,7 +8,14 @@ const cwd = process.cwd();
 
 /** 执行构建后脚本 */
 export async function postBuild(outDir: string, postBuildScript?: string) {
-  if (!postBuildScript) return;
+  if (!postBuildScript) {
+    const defaultPost = "./post-build.sh";
+    if (existsSync(resolve(cwd, defaultPost))) {
+      postBuildScript = defaultPost;
+    } else {
+      return;
+    }
+  }
   if (!/\.(ts|js|sh)$/.test(postBuildScript)) {
     console.error(
       `❌ Only .ts/.js or .sh scripts supported for post processing: ${postBuildScript}`,

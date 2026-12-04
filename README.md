@@ -157,8 +157,8 @@ Releases are produced by the [`Release` GitHub Actions workflow](.github/workflo
 on every `v*` tag — push a tag to trigger it:
 
 ```bash
-git tag v1.1.9
-git push origin v1.1.9
+git tag v1.2.5
+git push origin v1.2.5
 ```
 
 ### Build from source
